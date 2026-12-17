@@ -1,3 +1,4 @@
+setuptools==50.3.1
 numpy==1.26.4
 numba
 natsort

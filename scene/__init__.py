@@ -77,7 +77,7 @@ class Scene:
                 self.train_cameras[resolution_scale] = cameraList_from_camInfos_parallel(scene_info.train_cameras, resolution_scale, args, no_image=no_image)
                 print("Loading Test Cameras")
                 self.test_cameras[resolution_scale] = cameraList_from_camInfos_parallel(scene_info.test_cameras, resolution_scale, args, no_image=no_image)
-    
+
         if self.dynamic_training:
             try:
                 if self.stage == 2:

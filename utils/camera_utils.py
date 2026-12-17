@@ -10,6 +10,7 @@
 #
 
 from scene.cameras import Camera
+import os
 import numpy as np
 from utils.general_utils import PILtoTorch
 from utils.graphics_utils import fov2focal
@@ -73,7 +74,8 @@ def cameraList_from_camInfos_parallel(cam_infos, resolution_scale, args, no_imag
     def load_and_store_camera(id, cam_info):
         camera_list[id] = loadCam_parallel(args, id, cam_info, resolution_scale, no_image)
 
-    with ThreadPoolExecutor(max_workers=12) as executor:
+    nw = int(os.environ.get("DUALGS_LOAD_THREADS", "12"))
+    with ThreadPoolExecutor(max_workers=nw) as executor:
         futures = [executor.submit(load_and_store_camera, id, cam_info) for id, cam_info in enumerate(cam_infos)]
         for future in futures:
             future.result()

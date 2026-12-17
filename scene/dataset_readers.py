@@ -243,10 +243,16 @@ def readCamerasFromTransforms(path, transformsfile, white_background, extension=
             image = None
         else:
             image = Image.open(image_path)
-            image = np.array(image)
-
-            norm_data = image / 255.0
-            image = Image.fromarray(np.array(norm_data * 255.0, dtype=np.byte), "RGB")
+            image = np.array(image).astype(np.float32) / 255.0
+            if image.ndim == 3 and image.shape[-1] == 4:
+                # Alpha composite onto white background so transparent pixels become white
+                rgb = image[..., :3]
+                alpha = image[..., 3:4]
+                rgb = rgb * alpha + (1.0 - alpha)
+                image = (rgb * 255.0).astype(np.uint8)
+            else:
+                image = (image * 255.0).astype(np.uint8)
+            image = Image.fromarray(image, "RGB")
 
         fx = frame["fl_x"]
         fy = frame["fl_y"]
@@ -268,7 +274,8 @@ def readCamerasFromTransforms(path, transformsfile, white_background, extension=
         frames = contents["frames"]
         cam_infos = [None] * len(frames)
 
-        with ThreadPoolExecutor(max_workers=12) as executor:
+        nw = int(os.environ.get("DUALGS_LOAD_THREADS", "12"))
+        with ThreadPoolExecutor(max_workers=nw) as executor:
             futures = [executor.submit(process_frame, idx, frame, cam_infos) for idx, frame in enumerate(frames)]
             for future in futures:
                 future.result()  # Ensure all threads complete

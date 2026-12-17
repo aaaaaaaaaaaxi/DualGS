@@ -1,3 +1,27 @@
 __pycache__/*
 *.pyc
 *.pyo
+*.egg-info/
+build/
+dist/
+
+# Large generated artifacts (checkpoints / renders / job logs) - not source
+trained_models/
+renders/
+logs/
+.tmp_probe/
+
+# Evaluation: keep the metric JSONs, skip ground-truth image dumps and the
+# absolute-path symlinks that point into the local renders/ and gt_*/ trees
+eval/gt_*/
+eval/**/renders/
+eval/**/gt/
+
+# Internal cluster config and handover notes - kept local, not published
+slurm_client.conf
+HANDOVER_*.md
+
+# Runtime lock files
+*.lock
+nohup.out
+*.pid

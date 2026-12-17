@@ -45,8 +45,16 @@ class Camera(nn.Module):
                 self.original_image *= gt_alpha_mask.to(self.data_device)
             else:
                 self.original_image *= torch.ones((1, self.image_height, self.image_width), device=self.data_device)
+
+            # Cache "is this a blank camera" flag. A blank camera has GT that
+            # is essentially uniform color (e.g. captured nothing, or alpha=0
+            # everywhere). The training loop uses this to skip densification —
+            # otherwise every visible Gaussian gets cloned/split against the
+            # blank target and the Gaussian count explodes.
+            self.is_blank = bool(self.original_image.std().item() < 1e-3)
         else:
             self.original_image = None
+            self.is_blank = False  # no-image cameras shouldn't appear in train set
             self.image_width = w
             self.image_height = h
 

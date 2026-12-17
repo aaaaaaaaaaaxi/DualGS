@@ -68,6 +68,10 @@ class Warpper():
         self.dist_ = torch.from_numpy(dists[:, ]).float().to(points.device) 
         self.indices_ = torch.from_numpy(indices[:, ]).long().to(points.device)
         self.graph_weights_ = torch.exp(-1 * self.dist_ ** 2 / l ** 2)
+
+        # 加这行：避免 sum==0 时除零
+        self.graph_weights_ = self.graph_weights_ + 1e-8
+
         self.graph_weights_ = self.graph_weights_ / self.graph_weights_.sum(dim=1, keepdim=True)
         self.graph_weights_ = self.graph_weights_.unsqueeze(-1).detach()
         return self.graph_weights_, self.indices_
